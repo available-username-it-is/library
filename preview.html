@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Arkham Story Archive</title>
+<style>
+  :root {
+    --ink: #211b16;
+    --paper: #d8c7a2;
+    --paper-dark: #b39c72;
+    --wood: #2c1b13;
+    --wood-mid: #4b2f20;
+    --wood-light: #6d4933;
+    --brass: #a7833f;
+    --brass-light: #d6bd72;
+    --wine: #5d1f26;
+    --green: #263d32;
+    --shadow: rgba(0,0,0,.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { min-height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255,245,205,.08), transparent 26rem),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 8px),
+      linear-gradient(#17110d, #261710 45%, #15100d);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,.12) 0 1px, transparent 2px),
+      radial-gradient(circle at 75% 35%, rgba(255,255,255,.08) 0 1px, transparent 2px);
+    background-size: 23px 29px, 31px 37px;
+    mix-blend-mode: screen;
+  }
+
+  .app {
+    width: min(1380px, 96vw);
+    margin: 0 auto;
+    padding: 28px 0 50px;
+  }
+
+  header {
+    position: relative;
+    margin-bottom: 28px;
+    padding: 34px 28px 30px;
+    text-align: center;
+    color: #eadfbd;
+    border: 1px solid #6b5030;
+    border-radius: 3px;
+    background:
+      linear-gradient(rgba(25,18,12,.64), rgba(25,18,12,.82)),
+      repeating-linear-gradient(90deg, #3b2518 0 14px, #321f15 14px 28px);
+    box-shadow:
+      0 16px 40px rgba(0,0,0,.5),
+      inset 0 0 0 4px #24170f,
+      inset 0 0 0 6px #76562f;
+  }
+
+  header::before,
+  header::after {
+    content: "✦";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--brass-light);
+    font-size: 1.5rem;
+    opacity: .8;
+  }
+  header::before { left: 24px; }
+  header::after { right: 24px; }
+
+  .seal {
+    display: inline-grid;
+    place-items: center;
+    width: 70px;
+    height: 70px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--brass);
+    box-shadow: inset 0 0 0 5px #24170f, 0 2px 8px #000;
+    color: var(--brass-light);
+    background: #342318;
+    font-size: 1.8rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 4.4rem);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 0 #000;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    margin: 10px auto 0;
+    max-width: 850px;
+    color: #cabf9f;
+    font-style: italic;
+    letter-spacing: .04em;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 8px 22px;
+  }
+
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  button, .file-label, input, textarea {
+    font: inherit;
+  }
+
+  button, .file-label {
+    appearance: none;
+    border: 1px solid #8f6e35;
+    color: #f3e8c6;
+    background:
+      linear-gradient(#5a3b28, #3c271c);
+    padding: 10px 14px;
+    border-radius: 2px;
+    box-shadow:
+      inset 0 1px rgba(255,255,255,.1),
+      0 3px 0 #1c120c,
+      0 6px 12px rgba(0,0,0,.25);
+    cursor: pointer;
+    letter-spacing: .03em;
+    transition: transform .14s ease, filter .14s ease;
+  }
+
+  button:hover, .file-label:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+
+  button:active, .file-label:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px rgba(255,255,255,.06), 0 1px 0 #1c120c;
+  }
+
+  .primary {
+    background: linear-gradient(#7a2931, #4b171d);
+    border-color: #b27e64;
+  }
+
+  .search {
+    flex: 1;
+    min-width: 220px;
+    max-width: 420px;
+    padding: 11px 14px;
+    color: #2a2118;
+    border: 1px solid #8b7650;
+    outline: none;
+    background:
+      linear-gradient(rgba(255,255,255,.14), rgba(0,0,0,.03)),
+      #d9c9a8;
+    box-shadow: inset 0 1px 6px rgba(52,35,17,.35), 0 3px 8px rgba(0,0,0,.3);
+  }
+
+  .library-frame {
+    position: relative;
+    padding: 24px 20px 34px;
+    border: 10px ridge #5b3a25;
+    background:
+      linear-gradient(rgba(0,0,0,.16), rgba(0,0,0,.35)),
+      repeating-linear-gradient(90deg, #442a1c 0 18px, #3a2418 18px 36px);
+    box-shadow:
+      0 22px 48px rgba(0,0,0,.55),
+      inset 0 0 30px rgba(0,0,0,.75);
+  }
+
+  .library-frame::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    pointer-events: none;
+    border: 1px solid rgba(215,176,104,.35);
+  }
+
+  .shelf {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 30px 22px;
+    align-items: end;
+    min-height: 430px;
+    padding: 28px 18px 44px;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.16), transparent 8%, transparent 92%, rgba(0,0,0,.2)),
+      #291a13;
+    border: 2px solid #1a100b;
+    box-shadow: inset 0 0 26px rgba(0,0,0,.75);
+  }
+
+  .shelf::after {
+    content: "";
+    position: absolute;
+    left: -7px;
+    right: -7px;
+    bottom: 8px;
+    height: 28px;
+    z-index: 0;
+    border: 4px ridge #65432d;
+    background:
+      repeating-linear-gradient(90deg, #573823 0 22px, #4a2f20 22px 44px);
+    box-shadow: 0 10px 15px rgba(0,0,0,.55);
+  }
+
+  .book {
+    position: relative;
+    z-index: 1;
+    min-height: 280px;
+    padding: 22px 20px 18px 28px;
+    color: #eadfbe;
+    border-radius: 4px 12px 12px 4px;
+    border: 1px solid rgba(240,214,159,.34);
+    background:
+      radial-gradient(circle at 70% 20%, rgba(255,255,255,.09), transparent 8rem),
+      linear-gradient(90deg, rgba(0,0,0,.34) 0 10px, rgba(255,255,255,.06) 11px 13px, transparent 14px),
+      var(--cover, #5d1f26);
+    box-shadow:
+      -6px 9px 0 #17100c,
+      -11px 14px 18px rgba(0,0,0,.55),
+      inset 0 0 18px rgba(0,0,0,.38);
+    cursor: pointer;
+    transform-origin: bottom center;
+    transition: transform .18s ease, filter .18s ease;
+    overflow: hidden;
+  }
+
+  .book:hover {
+    transform: translateY(-8px) rotate(-1deg);
+    filter: brightness(1.08);
+  }
+
+  .book::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(232,204,141,.55);
+    pointer-events: none;
+  }
+
+  .book::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10px;
+    bottom: 0;
+    width: 2px;
+    background: rgba(0,0,0,.38);
+    box-shadow: 2px 0 rgba(255,255,255,.08);
+  }
+
+  .book-number {
+    position: relative;
+    z-index: 1;
+    font-size: .72rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    opacity: .72;
+  }
+
+  .book-title {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    margin: 14px 0;
+    padding: 16px 10px;
+    border-top: 1px solid rgba(234,214,165,.45);
+    border-bottom: 1px solid rgba(234,214,165,.45);
+    text-align: center;
+    font-size: 1.28rem;
+    line-height: 1.15;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 2px rgba(0,0,0,.7);
+  }
+
+  .book-meta {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    font-size: .78rem;
+    opacity: .74;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    align-self: center;
+    padding: 50px 20px;
+    text-align: center;
+    color: #c9b995;
+    font-style: italic;
+    opacity: .8;
+  }
+
+  dialog {
+    width: min(760px, 94vw);
+    max-height: 90vh;
+    padding: 0;
+    border: 8px ridge #5b3a25;
+    border-radius: 3px;
+    color: var(--ink);
+    background:
+      linear-gradient(rgba(255,255,255,.1), rgba(0,0,0,.03)),
+      #d6c39d;
+    box-shadow: 0 28px 80px rgba(0,0,0,.8);
+  }
+
+  dialog::backdrop {
+    background: rgba(12,8,6,.82);
+    backdrop-filter: blur(3px);
+  }
+
+  .dialog-head {
+    padding: 18px 22px;
+    color: #eadfbe;
+    background:
+      repeating-linear-gradient(90deg, #3f291c 0 18px, #352218 18px 36px);
+    border-bottom: 2px solid #8f6e35;
+  }
+
+  .dialog-head h2 {
+    margin: 0;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .dialog-body {
+    padding: 24px;
+  }
+
+  label.field {
+    display: block;
+    margin-bottom: 18px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  .field input, .field textarea {
+    display: block;
+    width: 100%;
+    margin-top: 7px;
+    padding: 12px 13px;
+    border: 1px solid #8b7650;
+    outline: none;
+    color: #251f18;
+    background:
+      linear-gradient(rgba(255,255,255,.12), rgba(0,0,0,.025)),
+      #e4d7b9;
+    box-shadow: inset 0 1px 5px rgba(63,45,22,.25);
+  }
+
+  .field textarea {
+    min-height: 320px;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 8px;
+  }
+
+  .danger {
+    margin-right: auto;
+    background: linear-gradient(#6d1f23, #3d1013);
+  }
+
+  .reader-title {
+    font-size: clamp(1.7rem, 4vw, 2.6rem);
+    margin: 0 0 8px;
+  }
+
+  .reader-meta {
+    margin-bottom: 22px;
+    color: #65583f;
+    font-style: italic;
+  }
+
+  .reader-text {
+    white-space: pre-wrap;
+    line-height: 1.72;
+    font-size: 1.08rem;
+  }
+
+  .hidden { display: none !important; }
+
+  footer {
+    margin-top: 18px;
+    text-align: center;
+    color: #9f9276;
+    font-size: .82rem;
+    font-style: italic;
+  }
+
+  @media (max-width: 600px) {
+    .app { width: 100%; padding-top: 0; }
+    header { border-left: 0; border-right: 0; }
+    .library-frame { border-left-width: 4px; border-right-width: 4px; padding-inline: 8px; }
+    .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; padding-inline: 10px; }
+    .book { min-height: 230px; padding: 18px 12px 16px 20px; }
+    .book-title { min-height: 125px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="seal">A</div>
+    <h1>The Arkham Story Archive</h1>
+    <p class="subtitle">A private repository of curious tales, uncertain testimonies, and manuscripts best left unread after midnight.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button class="primary" id="newBookBtn">＋ Create a New Book</button>
+      <button id="exportBtn">Export JSON</button>
+      <label class="file-label" for="importInput">Import JSON</label>
+      <input id="importInput" class="hidden" type="file" accept=".json,application/json" />
+    </div>
+    <input id="searchInput" class="search" type="search" placeholder="Search the catalogue..." />
+  </div>
+
+  <main class="library-frame">
+    <section class="shelf" id="shelf" aria-live="polite"></section>
+  </main>
+
+  <footer>Stored locally in this browser. Export the archive occasionally, lest the machine spirits become vindictive.</footer>
+</div>
+
+<dialog id="editorDialog">
+  <form method="dialog" id="editorForm">
+    <div class="dialog-head"><h2 id="editorHeading">Create a New Book</h2></div>
+    <div class="dialog-body">
+      <input type="hidden" id="storyId" />
+      <label class="field">
+        Title
+        <input id="titleInput" maxlength="140" required placeholder="The Whispering Stair" />
+      </label>
+      <label class="field">
+        Story
+        <textarea id="textInput" required placeholder="Paste or write your story here..."></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="deleteBtn" class="danger hidden">Delete Book</button>
+        <button type="button" id="cancelEditorBtn">Cancel</button>
+        <button type="submit" class="primary">Save to Library</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="readerDialog">
+  <div class="dialog-head"><h2>Reading Room</h2></div>
+  <div class="dialog-body">
+    <h2 id="readerTitle" class="reader-title"></h2>
+    <div id="readerMeta" class="reader-meta"></div>
+    <article id="readerText" class="reader-text"></article>
+    <div class="dialog-actions">
+      <button type="button" id="editFromReaderBtn">Edit Book</button>
+      <button type="button" id="closeReaderBtn" class="primary">Return to Library</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const STORAGE_KEY = "arkham-story-archive-v1";
+  const coverColors = ["#5d1f26", "#263d32", "#3c3157", "#5b4324", "#243e4b", "#562f3b", "#39452a"];
+
+  const shelf = document.getElementById("shelf");
+  const searchInput = document.getElementById("searchInput");
+  const editorDialog = document.getElementById("editorDialog");
+  const readerDialog = document.getElementById("readerDialog");
+  const editorForm = document.getElementById("editorForm");
+  const editorHeading = document.getElementById("editorHeading");
+  const storyId = document.getElementById("storyId");
+  const titleInput = document.getElementById("titleInput");
+  const textInput = document.getElementById("textInput");
+  const deleteBtn = document.getElementById("deleteBtn");
+  const readerTitle = document.getElementById("readerTitle");
+  const readerText = document.getElementById("readerText");
+  const readerMeta = document.getElementById("readerMeta");
+
+  let stories = loadStories();
+  let currentReaderId = null;
+
+  function loadStories() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStories() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+  }
+
+  function wordCount(text) {
+    return text.trim() ? text.trim().split(/\s+/).length : 0;
+  }
+
+  function formatDate(value) {
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        year: "numeric", month: "short", day: "numeric"
+      }).format(new Date(value));
+    } catch {
+      return "Unknown date";
+    }
+  }
+
+  function createId() {
+    return (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2));
+  }
+
+  function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    }[ch]));
+  }
+
+  function render() {
+    const query = searchInput.value.trim().toLowerCase();
+    const filtered = stories
+      .filter(story => story.title.toLowerCase().includes(query) || story.text.toLowerCase().includes(query))
+      .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+    if (!filtered.length) {
+      shelf.innerHTML = `<div class="empty">${
+        stories.length
+          ? "No volume in the catalogue answers that description."
+          : "The shelves are empty. Add the first manuscript before something else moves in."
+      }</div>`;
+      return;
+    }
+
+    shelf.innerHTML = filtered.map((story, index) => {
+      const colorIndex = Math.abs(hashCode(story.id)) % coverColors.length;
+      return `
+        <article class="book" data-id="${escapeHTML(story.id)}" style="--cover:${coverColors[colorIndex]}" tabindex="0" role="button" aria-label="Open ${escapeHTML(story.title)}">
+          <div class="book-number">Archive ${String(index + 1).padStart(3, "0")}</div>
+          <div class="book-title">${escapeHTML(story.title)}</div>
+          <div class="book-meta">${wordCount(story.text).toLocaleString()} words<br>Revised ${formatDate(story.updatedAt)}</div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function hashCode(value) {
+    let hash = 0;
+    for (let i = 0; i < value.length; i++) hash = ((hash << 5) - hash) + value.charCodeAt(i);
+    return hash | 0;
+  }
+
+  function openNewEditor() {
+    editorHeading.textContent = "Create a New Book";
+    storyId.value = "";
+    titleInput.value = "";
+    textInput.value = "";
+    deleteBtn.classList.add("hidden");
+    editorDialog.showModal();
+    setTimeout(() => titleInput.focus(), 50);
+  }
+
+  function openEditEditor(id) {
+    const story = stories.find(item => item.id === id);
+    if (!story) return;
+    editorHeading.textContent = "Edit Book";
+    storyId.value = story.id;
+    titleInput.value = story.title;
+    textInput.value = story.text;
+    deleteBtn.classList.remove("hidden");
+    readerDialog.close();
+    editorDialog.showModal();
+    setTimeout(() => titleInput.focus(), 50);
+  }
+
+  function openReader(id) {
+    const story = stories.find(item => item.id === id);
+    if (!story) return;
+    currentReaderId = id;
+    readerTitle.textContent = story.title;
+    readerText.textContent = story.text;
+    readerMeta.textContent = `${wordCount(story.text).toLocaleString()} words · Last revised ${formatDate(story.updatedAt)}`;
+    readerDialog.showModal();
+  }
+
+  editorForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const title = titleInput.value.trim();
+    const text = textInput.value.trim();
+    if (!title || !text) return;
+
+    const now = new Date().toISOString();
+    const existingId = storyId.value;
+
+    if (existingId) {
+      const story = stories.find(item => item.id === existingId);
+      if (story) {
+        story.title = title;
+        story.text = text;
+        story.updatedAt = now;
+      }
+    } else {
+      stories.push({
+        id: createId(),
+        title,
+        text,
+        createdAt: now,
+        updatedAt: now
+      });
+    }
+
+    saveStories();
+    render();
+    editorDialog.close();
+  });
+
+  deleteBtn.addEventListener("click", () => {
+    const id = storyId.value;
+    const story = stories.find(item => item.id === id);
+    if (!story) return;
+    if (!confirm(`Remove "${story.title}" from the archive? This cannot be undone unless you exported a backup.`)) return;
+    stories = stories.filter(item => item.id !== id);
+    saveStories();
+    render();
+    editorDialog.close();
+  });
+
+  shelf.addEventListener("click", event => {
+    const book = event.target.closest(".book");
+    if (book) openReader(book.dataset.id);
+  });
+
+  shelf.addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && event.target.classList.contains("book")) {
+      event.preventDefault();
+      openReader(event.target.dataset.id);
+    }
+  });
+
+  document.getElementById("newBookBtn").addEventListener("click", openNewEditor);
+  document.getElementById("cancelEditorBtn").addEventListener("click", () => editorDialog.close());
+  document.getElementById("closeReaderBtn").addEventListener("click", () => readerDialog.close());
+  document.getElementById("editFromReaderBtn").addEventListener("click", () => openEditEditor(currentReaderId));
+  searchInput.addEventListener("input", render);
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const payload = {
+      archive: "The Arkham Story Archive",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      stories
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `arkham-story-archive-${new Date().toISOString().slice(0,10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("importInput").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming = Array.isArray(parsed) ? parsed : parsed.stories;
+
+      if (!Array.isArray(incoming)) throw new Error("No stories array found.");
+
+      const cleaned = incoming
+        .filter(item => item && typeof item.title === "string" && typeof item.text === "string")
+        .map(item => ({
+          id: typeof item.id === "string" ? item.id : createId(),
+          title: item.title.trim(),
+          text: item.text,
+          createdAt: item.createdAt || new Date().toISOString(),
+          updatedAt: item.updatedAt || new Date().toISOString()
+        }))
+        .filter(item => item.title && item.text);
+
+      if (!cleaned.length) throw new Error("No valid stories found.");
+      if (!confirm(`Import ${cleaned.length} book(s)? This will replace the current library.`)) return;
+
+      stories = cleaned;
+      saveStories();
+      render();
+    } catch (error) {
+      alert(`The archive could not decipher that JSON file.\n\n${error.message}`);
+    } finally {
+      event.target.value = "";
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
